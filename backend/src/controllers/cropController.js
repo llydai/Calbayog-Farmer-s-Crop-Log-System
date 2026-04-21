@@ -1,11 +1,6 @@
-// controllers/cropController.js
-// All CRUD for crop_entries.
-// Every query returns rows shaped like the frontend's SEED_CROPS objects
-// so the React components need zero changes.
+// src/controllers/cropController.js
+import pool from '../config/db.js';
 
-const pool = require('../config/db');
-
-// Shared SELECT — returns objects matching the frontend shape
 const SELECT_CROPS = `
   SELECT
     e.id,
@@ -23,9 +18,7 @@ const SELECT_CROPS = `
   JOIN barangays  b  ON b.id  = e.barangay_id
 `;
 
-// ── GET /api/crops ──────────────────────────────────────────────
-// Query params: barangay, crop, status, search, farmerId
-exports.getAll = async (req, res) => {
+export async function getAll(req, res) {
   try {
     const { barangay, crop, status, search, farmerId } = req.query;
     let where = [];
@@ -48,10 +41,9 @@ exports.getAll = async (req, res) => {
     console.error('getAll crops:', err);
     res.status(500).json({ error: 'Server error.' });
   }
-};
+}
 
-// ── GET /api/crops/:id ─────────────────────────────────────────
-exports.getOne = async (req, res) => {
+export async function getOne(req, res) {
   try {
     const [rows] = await pool.query(SELECT_CROPS + ' WHERE e.id = ?', [req.params.id]);
     if (!rows.length) return res.status(404).json({ error: 'Entry not found.' });
@@ -59,11 +51,9 @@ exports.getOne = async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'Server error.' });
   }
-};
+}
 
-// ── POST /api/crops ─────────────────────────────────────────────
-// Body: { crop, barangay, farmer, farmerId, planted, expectedHarvest, notes }
-exports.create = async (req, res) => {
+export async function create(req, res) {
   try {
     const { crop, barangay, farmer, farmerId, planted, expectedHarvest, notes } = req.body;
 
@@ -71,13 +61,11 @@ exports.create = async (req, res) => {
       return res.status(400).json({ error: 'Missing required fields.' });
     }
 
-    // Resolve FK ids
     const [[cropRow]] = await pool.query('SELECT id FROM crop_types WHERE name = ?', [crop]);
     const [[bgyRow]]  = await pool.query('SELECT id FROM barangays  WHERE name = ?', [barangay]);
     if (!cropRow) return res.status(400).json({ error: `Unknown crop type: ${crop}` });
     if (!bgyRow)  return res.status(400).json({ error: `Unknown barangay: ${barangay}` });
 
-    // Auto-generate CF-xxx id
     const [maxRow] = await pool.query(
       `SELECT id FROM crop_entries ORDER BY CAST(SUBSTRING(id,4) AS UNSIGNED) DESC LIMIT 1`
     );
@@ -91,7 +79,6 @@ exports.create = async (req, res) => {
       [newId, cropRow.id, bgyRow.id, farmer, farmerId || req.user.id, planted, expectedHarvest, notes || null]
     );
 
-    // Audit
     await pool.query(
       'INSERT INTO audit_log (user_id, user_name, action) VALUES (?, ?, ?)',
       [req.user.id, req.user.name, `Added crop: ${crop}`]
@@ -103,11 +90,9 @@ exports.create = async (req, res) => {
     console.error('create crop:', err);
     res.status(500).json({ error: 'Server error.' });
   }
-};
+}
 
-// ── PATCH /api/crops/:id/toggle ────────────────────────────────
-// Flips status between growing ↔ harvested
-exports.toggleStatus = async (req, res) => {
+export async function toggleStatus(req, res) {
   try {
     const [rows] = await pool.query('SELECT id, status FROM crop_entries WHERE id = ?', [req.params.id]);
     if (!rows.length) return res.status(404).json({ error: 'Entry not found.' });
@@ -124,10 +109,9 @@ exports.toggleStatus = async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'Server error.' });
   }
-};
+}
 
-// ── DELETE /api/crops/:id ───────────────────────────────────────
-exports.remove = async (req, res) => {
+export async function remove(req, res) {
   try {
     const [rows] = await pool.query(
       'SELECT e.id, ct.name AS crop FROM crop_entries e JOIN crop_types ct ON ct.id = e.crop_type_id WHERE e.id = ?',
@@ -146,4 +130,4 @@ exports.remove = async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'Server error.' });
   }
-};
+}

@@ -1,31 +1,25 @@
-﻿// routes/users.js
-const express = require('express');
-const router  = express.Router();
-const auth    = require('../middleware/auth');
-const c = require('../controllers/userController');
+﻿// src/routes/users.js
+import { Router } from 'express';
+import auth, { requireRole } from '../middleware/auth.js';
+import { getAll, getOne, create, update, remove } from '../controllers/userController.js';
 
-router.use(auth); // all routes require login
+const router = Router();
+router.use(auth);
 
-// GET /api/users — all authenticated users can read the farmers list
-// (admin-only restriction removed so farm managers can see the list)
-router.get('/',      c.getAll);
-router.get('/:id',   c.getOne);
+router.get('/',    getAll);
+router.get('/:id', getOne);
 
-// Write operations remain admin-only EXCEPT PATCH (own profile) and
-// the special case of registerFarmer (farm-manager creating a farmer record)
 router.post(
   '/',
   (req, res, next) => {
-    // Allow admin OR farm-manager roles to create farmer records
-    if (req.user.role === 'admin' || req.user.role === 'farm-manager' || req.user.role === 'farmer' || req.user.role === 'encoder' || req.user.role === 'at') {
+    if (['admin', 'farm-manager', 'farmer', 'encoder', 'at'].includes(req.user.role)) {
       return next();
     }
     return res.status(403).json({ error: 'Access denied.' });
   },
-  c.create
+  create
 );
 
-router.patch('/:id',  c.update);
-router.delete('/:id', auth.requireRole('admin'), c.remove);
-
-module.exports = router;
+router.patch('/:id',  update);
+router.delete('/:id', requireRole('admin'), remove);
+export default router;

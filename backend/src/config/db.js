@@ -1,8 +1,6 @@
-// config/db.js — Shared MySQL connection pool (mysql2 promise API).
-// XAMPP ships with root / no-password by default.
-
-const mysql = require('mysql2/promise');
-require('dotenv').config();
+// src/config/db.js
+import mysql from 'mysql2/promise';
+import 'dotenv/config';
 
 const pool = mysql.createPool({
   host:               process.env.DB_HOST     || 'localhost',
@@ -25,4 +23,4 @@ pool.getConnection()
     console.error('    → Is XAMPP MySQL running? Check .env credentials.');
   });
 
-module.exports = pool;
+export default pool;

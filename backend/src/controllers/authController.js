@@ -1,9 +1,8 @@
-// controllers/authController.js
-const bcrypt = require('bcryptjs');
-const jwt    = require('jsonwebtoken');
-const pool   = require('../config/db');
+// src/controllers/authController.js
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import pool from '../config/db.js';
 
-// Helper: build the token payload the frontend needs
 function makeToken(user) {
   return jwt.sign(
     { id: user.id, name: user.name, role: user.role, barangayId: user.barangay_id },
@@ -12,22 +11,18 @@ function makeToken(user) {
   );
 }
 
-// Helper: strip password before sending to client
 function safeUser(u) {
   const { password, ...rest } = u;
   return rest;
 }
 
-// POST /api/auth/login
-// Body: { email, password, portal }   portal = 'admin' | 'user'
-exports.login = async (req, res) => {
+export async function login(req, res) {
   try {
     const { email, password, portal } = req.body;
     if (!email || !password) {
       return res.status(400).json({ ok: false, error: 'Email and password are required.' });
     }
 
-    // Fetch user + barangay name in one query
     const [rows] = await pool.query(
       `SELECT u.*, b.name AS barangay
        FROM users u
@@ -47,7 +42,6 @@ exports.login = async (req, res) => {
       return res.status(401).json({ ok: false, error: 'Invalid email or password.' });
     }
 
-    // Portal access check — mirrors useAppState.js logic
     if (portal === 'admin' && user.role !== 'admin') {
       return res.status(403).json({ ok: false, error: 'This account does not have admin access.' });
     }
@@ -55,7 +49,6 @@ exports.login = async (req, res) => {
       return res.status(403).json({ ok: false, error: 'Please use the Admin Portal to sign in.' });
     }
 
-    // Audit
     await pool.query(
       'INSERT INTO audit_log (user_id, user_name, action) VALUES (?, ?, ?)',
       [user.id, user.name, 'Logged in']
@@ -66,11 +59,9 @@ exports.login = async (req, res) => {
     console.error('login error:', err);
     res.status(500).json({ ok: false, error: 'Server error.' });
   }
-};
+}
 
-// POST /api/auth/signup
-// Body: { name, email, password, contact, barangay }
-exports.signup = async (req, res) => {
+export async function signup(req, res) {
   try {
     const { name, email, password, contact, barangay } = req.body;
 
@@ -78,7 +69,6 @@ exports.signup = async (req, res) => {
       return res.status(400).json({ ok: false, error: 'All fields are required.' });
     }
 
-    // Check duplicate email
     const [existing] = await pool.query(
       'SELECT id FROM users WHERE email = ? LIMIT 1', [email]
     );
@@ -86,7 +76,6 @@ exports.signup = async (req, res) => {
       return res.status(409).json({ ok: false, error: 'An account with this email already exists.' });
     }
 
-    // Resolve barangay id
     const [bgyRows] = await pool.query(
       'SELECT id FROM barangays WHERE name = ? LIMIT 1', [barangay]
     );
@@ -94,10 +83,9 @@ exports.signup = async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Invalid barangay.' });
     }
 
-// Generate user id  (U006, U007, …)
-const [maxRows] = await pool.query("SELECT MAX(CAST(SUBSTRING(id, 2) AS UNSIGNED)) AS maxNum FROM users");
-const nextNum = (maxRows[0].maxNum || 0) + 1;
-const newId = `U${String(nextNum).padStart(3, '0')}`;
+    const [maxRows] = await pool.query("SELECT MAX(CAST(SUBSTRING(id, 2) AS UNSIGNED)) AS maxNum FROM users");
+    const nextNum = (maxRows[0].maxNum || 0) + 1;
+    const newId = `U${String(nextNum).padStart(3, '0')}`;
 
     const hash = await bcrypt.hash(password, 10);
     await pool.query(
@@ -111,4 +99,4 @@ const newId = `U${String(nextNum).padStart(3, '0')}`;
     console.error('signup error:', err);
     res.status(500).json({ ok: false, error: 'Server error.' });
   }
-};
+}
