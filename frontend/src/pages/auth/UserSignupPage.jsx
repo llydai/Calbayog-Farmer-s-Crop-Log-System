@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { BARANGAYS } from '../../data/constants';
-import { Btn, useToast } from '../../components/UIComponents';
+import { useToast } from '../../components/UIComponents';
+import { authAPI } from '../../utils/api';
 
-export default function UserSignupPage({ onSignUp, onBack }) {
+export default function UserSignupPage({ onBack }) {
   const [form, setForm] = useState({
     name: '', email: '', password: '', confirm: '',
     contact: '', barangay: '', farmLocation: '', farmSize: '',
@@ -28,11 +29,11 @@ export default function UserSignupPage({ onSignUp, onBack }) {
     return Object.keys(e).length === 0;
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!validate()) return;
     setLoading(true);
-    setTimeout(() => {
-      const result = onSignUp({
+    try {
+      await authAPI.signup({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
@@ -40,18 +41,19 @@ export default function UserSignupPage({ onSignUp, onBack }) {
         barangay: form.barangay,
         farmLocation: form.farmLocation.trim(),
         farmSize: form.farmSize.trim(),
-        role: 'farmer',
-        avatar: form.name.trim()[0].toUpperCase(),
       });
-      if (!result.ok) {
-        setErrors({ email: result.error });
-        setLoading(false);
+      toast({ title: 'Account created!', sub: 'You can now sign in.', type: 'success' });
+      setTimeout(() => onBack(), 1000); // short delay so toast is visible
+    } catch (err) {
+      const msg = err.message || 'Signup failed. Please try again.';
+      if (msg.toLowerCase().includes('email')) {
+        setErrors({ email: msg });
       } else {
-        toast({ title: 'Account created!', sub: 'You can now sign in.', type: 'success' });
-        setLoading(false);
-        onBack();
+        setErrors({ general: msg });
       }
-    }, 600);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const iStyle = (k) => ({
@@ -158,6 +160,18 @@ export default function UserSignupPage({ onSignUp, onBack }) {
         }}>
           <div style={{ height: 2, background: 'linear-gradient(to right, #2d9b90, #f59e0b)' }}/>
           <div style={{ padding: '28px 32px' }}>
+
+            {/* General error */}
+            {errors.general && (
+              <div style={{
+                marginBottom: 16, padding: '10px 14px',
+                background: 'rgba(239,68,68,.12)', border: '1px solid rgba(239,68,68,.3)',
+                borderRadius: 7, fontSize: 12, color: '#fca5a5', fontFamily: 'var(--font-m)',
+              }}>
+                {errors.general}
+              </div>
+            )}
+
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
 
               {/* Full Name */}
@@ -229,7 +243,7 @@ export default function UserSignupPage({ onSignUp, onBack }) {
                 <ErrMsg k="barangay"/>
               </div>
 
-              {/* Farm Location — spans full width */}
+              {/* Farm Location */}
               <div style={{ gridColumn: 'span 2' }}>
                 <Label>Farm Land Location *</Label>
                 <input
@@ -243,7 +257,7 @@ export default function UserSignupPage({ onSignUp, onBack }) {
                 </div>
               </div>
 
-              {/* Farm Size — optional */}
+              {/* Farm Size */}
               <div style={{ gridColumn: 'span 2' }}>
                 <Label>Farm Size (optional)</Label>
                 <input

@@ -94,9 +94,10 @@ exports.signup = async (req, res) => {
       return res.status(400).json({ ok: false, error: 'Invalid barangay.' });
     }
 
-    // Generate user id  (U006, U007, …)
-    const [countRows] = await pool.query('SELECT COUNT(*) AS cnt FROM users');
-    const newId = `U${String(countRows[0].cnt + 1).padStart(3, '0')}`;
+// Generate user id  (U006, U007, …)
+const [maxRows] = await pool.query("SELECT MAX(CAST(SUBSTRING(id, 2) AS UNSIGNED)) AS maxNum FROM users");
+const nextNum = (maxRows[0].maxNum || 0) + 1;
+const newId = `U${String(nextNum).padStart(3, '0')}`;
 
     const hash = await bcrypt.hash(password, 10);
     await pool.query(

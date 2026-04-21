@@ -1,0 +1,216 @@
+### =============================================================
+###  Calbayog Farmer Crop Log System — REST Client Test File
+###  Use with the VS Code "REST Client" extension
+### =============================================================
+
+@baseUrl = http://localhost:5000/api
+@adminToken = {{login_admin.response.body.token}}
+@userToken  = {{login_farmer.response.body.token}}
+
+
+# @name login_admin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@calbayog.gov.ph",
+  "password": "admin123",
+  "portal": "admin"
+}
+
+###
+
+# @name login_farmer
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "rodrigo@farmer.ph",
+  "password": "farmer123",
+  "portal": "user"
+}
+
+###
+
+# Signup — creates a new farmer account
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Test Farmer",
+  "email": "testfarmer@example.ph",
+  "password": "test1234",
+  "contact": "09171234567",
+  "barangay": "Amampacang"
+}
+
+### ─────────────────────────────────────────────
+###  LOOKUP (no auth required)
+### ─────────────────────────────────────────────
+
+GET {{baseUrl}}/lookup/barangays
+
+###
+
+GET {{baseUrl}}/lookup/crop-types
+
+### ─────────────────────────────────────────────
+###  CROPS
+### ─────────────────────────────────────────────
+
+# Get all crops (authenticated)
+GET {{baseUrl}}/crops
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Filter by barangay
+GET {{baseUrl}}/crops?barangay=Amampacang
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Filter by crop type
+GET {{baseUrl}}/crops?crop=Rice
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Filter by status
+GET {{baseUrl}}/crops?status=growing
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Filter by farmerId
+GET {{baseUrl}}/crops?farmerId=U002
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Search
+GET {{baseUrl}}/crops?search=Maria
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Get single crop entry
+GET {{baseUrl}}/crops/CF-001
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Create new crop entry
+POST {{baseUrl}}/crops
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "crop": "Rice",
+  "barangay": "Amampacang",
+  "farmer": "Rodrigo Lim",
+  "farmerId": "U002",
+  "planted": "2025-03-01",
+  "expectedHarvest": "2025-06-01",
+  "notes": "Test entry from REST client."
+}
+
+###
+
+# Toggle crop status (growing <-> harvested)
+PATCH {{baseUrl}}/crops/CF-001/toggle
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Delete crop entry (admin)
+DELETE {{baseUrl}}/crops/CF-025
+Authorization: Bearer {{adminToken}}
+
+### ─────────────────────────────────────────────
+###  USERS
+### ─────────────────────────────────────────────
+
+# Get all users
+GET {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Get single user
+GET {{baseUrl}}/users/U002
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Create a new system user (admin only)
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "New Encoder",
+  "email": "encoder2@calbayog.gov.ph",
+  "password": "enc12345",
+  "role": "encoder",
+  "barangay": "Oquendo",
+  "contact": "09181234567"
+}
+
+###
+
+# Register a farmer (no email/password — from AddEntry)
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Unnamed Farmer",
+  "contact": "09209876543",
+  "barangay": "Malaga"
+}
+
+###
+
+# Update own profile (farmer updating themselves)
+PATCH {{baseUrl}}/users/U002
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "name": "Rodrigo M. Lim",
+  "contact": "09171112222",
+  "farmLocation": "Brgy. Amampacang, Block 3",
+  "farmSize": "1.5 hectares"
+}
+
+###
+
+# Change password
+PATCH {{baseUrl}}/users/U002
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "farmer123",
+  "password": "newpassword456"
+}
+
+###
+
+# Delete user (admin only)
+DELETE {{baseUrl}}/users/U003
+Authorization: Bearer {{adminToken}}
+
+### ─────────────────────────────────────────────
+###  AUDIT LOG (admin only)
+### ─────────────────────────────────────────────
+
+GET {{baseUrl}}/audit
+Authorization: Bearer {{adminToken}}
+
+###
+
+# Should fail — non-admin token
+GET {{baseUrl}}/audit
+Authorization: Bearer {{userToken}}

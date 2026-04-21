@@ -14,11 +14,11 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ── Routes ──────────────────────────────────────────────────────
-app.use('/api/auth',   require('./routes/auth'));
-app.use('/api/crops',  require('./routes/crops'));
-app.use('/api/users',  require('./routes/users'));
-app.use('/api/audit',  require('./routes/audit'));
-app.use('/api',        require('./routes/lookup'));  // /api/barangays, /api/crop-types
+app.use('/api/auth',   require('./src/routes/auth'));
+app.use('/api/crops',  require('./src/routes/crops'));
+app.use('/api/users',  require('./src/routes/users'));
+app.use('/api/audit',  require('./src/routes/audit'));
+app.use('/api',        require('./src/routes/lookup'));  // /api/barangays, /api/crop-types
 
 // ── Health check ────────────────────────────────────────────────
 app.get('/api/health', (_, res) => res.json({ status: 'ok', time: new Date() }));
