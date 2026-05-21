@@ -5,9 +5,9 @@ import Sidebar from './components/Sidebar';
 import { useAppState } from './hooks/useAppState';
 import { classify, todayStr } from './utils/helpers';
 
+import SplashScreen from './pages/SplashScreen';
+
 // ── Auth / Portal ──────────────────────────────────────
-import PortalSelectPage  from './pages/auth/PortalSelectPage';
-import AdminLoginPage    from './pages/auth/AdminLoginPage';
 import UserLoginPage     from './pages/auth/UserLoginPage';
 import UserSignupPage    from './pages/auth/UserSignupPage';
 
@@ -151,8 +151,17 @@ function Shell({
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const state = useAppState();
-  const [authView, setAuthView] = useState(null);
+const [authView, setAuthView] = useState('login');
+
+  if (showSplash) {
+    return (
+      <SplashScreen
+        onFinish={() => setShowSplash(false)}
+      />
+    );
+  }
 
   if (state.currentUser) {
     return (
@@ -161,7 +170,10 @@ export default function App() {
           user={state.currentUser}
           page={state.page}
           onNav={state.setPage}
-          onLogout={() => { state.logout(); setAuthView(null); }}
+          onLogout={() => {
+            state.logout();
+            setAuthView('login');
+          }}
           crops={state.crops}
           users={state.users}
           auditLog={state.auditLog}
@@ -176,20 +188,23 @@ export default function App() {
     );
   }
 
-  return (
-    <ToastProvider>
-      {authView === null && (
-        <PortalSelectPage onSelect={portal => setAuthView(`${portal}-login`)}/>
-      )}
-      {authView === 'admin-login' && (
-        <AdminLoginPage onLogin={state.login} onBack={() => setAuthView(null)}/>
-      )}
-      {authView === 'user-login' && (
-        <UserLoginPage onLogin={state.login} onBack={() => setAuthView(null)} onSignUp={() => setAuthView('user-signup')}/>
-      )}
-      {authView === 'user-signup' && (
-        <UserSignupPage onSignUp={state.signUp} onBack={() => setAuthView('user-login')}/>
-      )}
-    </ToastProvider>
-  );
+return (
+  <ToastProvider>
+
+    {authView === 'login' && (
+      <UserLoginPage
+        onLogin={state.login}
+        onSignUp={() => setAuthView('user-signup')}
+      />
+    )}
+
+    {authView === 'user-signup' && (
+      <UserSignupPage
+        onSignUp={state.signUp}
+        onBack={() => setAuthView('login')}
+      />
+    )}
+
+  </ToastProvider>
+);
 }

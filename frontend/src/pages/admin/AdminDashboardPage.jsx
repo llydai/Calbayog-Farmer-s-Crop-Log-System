@@ -5,15 +5,44 @@ import { classify, emojiFor, fmtShort } from '../../utils/helpers';
 export default function AdminDashboardPage({ crops, users, onNav }) {
   const [bgyDetail, setBgyDetail] = useState(null);
 
-  const stats = useMemo(() => ({
-    total:     crops.length,
-    growing:   crops.filter(c => classify(c) === 'growing').length,
-    harvested: crops.filter(c => c.status === 'harvested').length,
-    overdue:   crops.filter(c => classify(c) === 'overdue').length,
-    barangays: [...new Set(crops.map(c => c.barangay).filter(Boolean))].length,
-    // Unique farmers = unique `farmer` names in crop entries (NOT system users)
-    farmers:   [...new Set(crops.map(c => (c.farmer || '').trim()).filter(Boolean))].length,
-  }), [crops]);
+  const stats = useMemo(() => {
+
+    // Estimated revenue computation
+    // You can later replace this with actual price data
+    const estimatedRevenue = crops
+      .filter(c => c.status === 'harvested')
+      .reduce((sum, c) => {
+        const quantity = Number(c.quantity || 1);
+        const price = Number(c.price || 500);
+        return sum + (quantity * price);
+      }, 0);
+
+    return {
+      total: crops.length,
+
+      growing: crops.filter(c => classify(c) === 'growing').length,
+
+      harvested: crops.filter(c => c.status === 'harvested').length,
+
+      overdue: crops.filter(c => classify(c) === 'overdue').length,
+
+      barangays: [...new Set(crops.map(c => c.barangay).filter(Boolean))].length,
+
+      farmers: [...new Set(crops.map(c => (c.farmer || '').trim()).filter(Boolean))].length,
+
+      // Number of farms
+      farms: [...new Set(crops.map(c => (c.farmName || c.farmer || '').trim()).filter(Boolean))].length,
+
+      // Revenue
+      revenue: estimatedRevenue,
+
+      // Managers
+      managers: users.filter(u =>
+        (u.role || '').toLowerCase() === 'manager'
+      ).length,
+    };
+
+  }, [crops, users]);
 
   const bgyData = useMemo(() => {
     const m = {};
@@ -49,12 +78,13 @@ export default function AdminDashboardPage({ crops, users, onNav }) {
     <div style={{ animation: 'slideUp .35s both' }}>
 
       {/* ── KPI row ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 24 }}>
-        <StatCard icon="🌱" num={stats.total}     label="Total Entries" color="var(--forest-400)" i={0}/>
-        <StatCard icon="📈" num={stats.growing}   label="Growing"       color="var(--earth-400)"  i={1}/>
-        <StatCard icon="🌾" num={stats.harvested} label="Harvested"     color="var(--amber-500)"  i={2}/>
-        <StatCard icon="⚠️" num={stats.overdue}   label="Overdue"       color="#ef4444"
-          badge={stats.overdue > 0 ? 'Needs attention' : null} i={3}/>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6,1fr)', gap: 14, marginBottom: 24 }}>
+        <StatCard icon="🌱" num={stats.total} label="Total Entries" color="var(--forest-400)" i={0}/>
+        <StatCard icon="📈" num={stats.growing} label="Growing" color="var(--earth-400)" i={1}/>
+        <StatCard icon="🌾" num={stats.harvested} label="Harvested" color="var(--amber-500)" i={2}/>
+        <StatCard icon="🏡" num={stats.farms} label="No. of Farms" color="#0ea5e9" i={3}/>
+        <StatCard icon="💰" num={`₱${stats.revenue.toLocaleString()}`} label="Revenue" color="#22c55e" i={4}/>
+        <StatCard icon="👨‍💼" num={stats.managers} label="Managers" color="#8b5cf6" i={5}/>
       </div>
 
       {/* ── Main grid ── */}
@@ -104,10 +134,12 @@ export default function AdminDashboardPage({ crops, users, onNav }) {
               System Summary
             </div>
             {[
-              { label: 'Active Barangays',  value: stats.barangays, icon: '📍' },
-              { label: 'Unique Farmers',    value: stats.farmers,   icon: '👨‍🌾', sub: 'from crop entries' },
-              { label: 'System Users',      value: users.length,    icon: '👥', sub: 'registered accounts' },
-            ].map(s => (
+                { label: 'Active Barangays', value: stats.barangays, icon: '📍' },
+                { label: 'Unique Farmers', value: stats.farmers, icon: '👨‍🌾', sub: 'from crop entries' },
+                { label: 'No. of Farms', value: stats.farms, icon: '🏡' },
+                { label: 'Managers', value: stats.managers, icon: '👨‍💼' },
+                { label: 'System Users', value: users.length, icon: '👥', sub: 'registered accounts' },
+              ].map(s => (
               <div key={s.label} style={{
                 display: 'flex', alignItems: 'center', gap: 10,
                 padding: '8px 0', borderBottom: '1px solid var(--border)',
@@ -165,7 +197,33 @@ export default function AdminDashboardPage({ crops, users, onNav }) {
           ))}
         </Table>
       </TableShell>
+      <TableShell
+        title="Managers List"
+        subtitle="Registered system managers"
+        accentColor="#8b5cf6"
+      >
+        <Table headers={['Name', 'Email', 'Role']} minWidth={480}>
 
+          {users
+            .filter(u => (u.role || '').toLowerCase() === 'manager')
+            .map((u, i) => (
+
+            <TR key={u.id || i} i={i}>
+              <TD bold>{u.name || 'Unnamed'}</TD>
+
+              <TD muted>{u.email || 'No email'}</TD>
+
+              <TD>
+                <Badge status="growing">
+                  Manager
+                </Badge>
+              </TD>
+            </TR>
+
+          ))}
+
+        </Table>
+      </TableShell>
       {/* Barangay Detail Modal */}
       {bgyDetail && (
         <BarangayDetailModal
