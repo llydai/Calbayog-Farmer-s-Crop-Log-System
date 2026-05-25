@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Mar 15, 2026 at 05:31 PM
+-- Generation Time: May 25, 2026 at 10:39 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -84,7 +84,42 @@ INSERT INTO `audit_log` (`id`, `user_id`, `user_name`, `action`, `created_at`) V
 (42, 'U003', 'johny hope', 'Logged in', '2026-03-13 20:32:30'),
 (43, 'U003', 'johny hope', 'Added crop: Ampalaya', '2026-03-13 20:32:56'),
 (44, 'U001', 'Admin CAO', 'Logged in', '2026-03-13 20:34:04'),
-(45, 'U003', 'johny hope', 'Logged in', '2026-03-13 20:34:33');
+(45, 'U003', 'johny hope', 'Logged in', '2026-03-13 20:34:33'),
+(46, 'U003', 'johny hope', 'Logged in', '2026-04-07 13:33:22'),
+(47, 'U002', 'john', 'Logged in', '2026-04-14 13:42:17'),
+(48, 'U002', 'john', 'Added crop: Ampalaya', '2026-04-14 13:44:09'),
+(49, 'U001', 'Admin CAO', 'Logged in', '2026-04-14 15:48:09'),
+(51, 'U001', 'Admin CAO', 'Logged in', '2026-04-16 13:08:43'),
+(52, 'U006', 'john', 'Logged in', '2026-05-13 21:10:11'),
+(53, 'U005', 'Ana Reyes', 'Logged in', '2026-05-13 21:25:25'),
+(54, 'U005', 'Ana Reyes', 'Added crop: Corn', '2026-05-13 21:25:43'),
+(55, 'U001', 'Admin CAO', 'Logged in', '2026-05-13 21:26:16'),
+(56, 'U004', 'Jose Dela Cruz', 'Logged in', '2026-05-18 21:39:21'),
+(57, 'U004', 'Jose Dela Cruz', 'Added crop: Rice', '2026-05-18 21:39:39'),
+(58, 'U004', 'Jose Dela Cruz', 'Logged in', '2026-05-18 22:32:51'),
+(59, 'U001', 'Admin CAO', 'Logged in', '2026-05-19 11:07:41'),
+(60, 'U001', 'Admin CAO', 'Logged in', '2026-05-19 11:33:42'),
+(61, 'U007', 'Prince Mayran', 'Logged in', '2026-05-19 13:06:19'),
+(62, 'U007', 'Prince Mayran', 'Logged in', '2026-05-19 13:07:22'),
+(63, 'U007', 'Prince Mayran', 'Marked CF entry CF-010 as harvested', '2026-05-19 13:09:27'),
+(64, 'U007', 'Prince Mayran', 'Marked CF entry CF-010 as growing', '2026-05-19 13:09:28'),
+(65, 'U001', 'Admin CAO', 'Logged in', '2026-05-19 13:23:11'),
+(66, 'U007', 'Prince Mayran', 'Logged in', '2026-05-19 13:42:34'),
+(67, 'U001', 'Admin CAO', 'Logged in', '2026-05-19 13:48:22'),
+(68, 'U007', 'Prince Mayran', 'Logged in', '2026-05-19 13:50:07'),
+(69, 'U007', 'Prince Mayran', 'Added crop: Pechay', '2026-05-19 13:51:08'),
+(70, 'U007', 'Prince Mayran', 'Marked CF entry CF-010 as harvested', '2026-05-19 13:51:51'),
+(71, 'U008', 'pia', 'Logged in', '2026-05-19 14:26:12'),
+(72, 'U008', 'pia', 'Added crop: Sugarcane', '2026-05-19 14:26:42'),
+(73, 'U009', 'JohnDaile Custodio', 'Logged in', '2026-05-19 14:36:23'),
+(74, 'U009', 'JohnDaile Custodio', 'Added crop: Corn', '2026-05-19 14:37:04'),
+(75, 'U001', 'Admin CAO', 'Logged in', '2026-05-19 14:40:53'),
+(76, 'U001', 'Admin CAO', 'Deleted user: pia', '2026-05-19 14:48:34'),
+(77, 'U001', 'Admin CAO', 'Deleted user: Test Farmer', '2026-05-19 14:56:01'),
+(78, 'U009', 'JohnDaile Custodio', 'Logged in', '2026-05-19 14:59:40'),
+(79, 'U009', 'JohnDaile Custodio', 'Logged in', '2026-05-19 15:00:05'),
+(80, 'U009', 'JohnDaile Custodio', 'Logged in', '2026-05-19 15:00:24'),
+(81, 'U009', 'JohnDaile Custodio', 'Logged in', '2026-05-19 15:01:05');
 
 -- --------------------------------------------------------
 
@@ -253,12 +288,36 @@ CREATE TABLE `crop_entries` (
 --
 
 INSERT INTO `crop_entries` (`id`, `crop_type_id`, `barangay_id`, `farmer_name`, `farmer_id`, `planted`, `expected_harvest`, `status`, `notes`, `created_at`, `updated_at`) VALUES
-('CF-030', 8, 19, 'john', NULL, '2026-03-14', '2026-03-31', 'growing', 'sasas', '2026-03-13 17:37:55', '2026-03-13 17:37:55'),
-('CF-031', 11, 21, 'johnhu', NULL, '2026-03-13', '2026-03-31', 'growing', 'fdsfdsf', '2026-03-13 18:22:27', '2026-03-13 18:22:27'),
-('CF-032', 3, 15, 'hello', NULL, '2026-02-27', '2026-03-15', 'growing', 'dhheol', '2026-03-13 20:00:21', '2026-03-13 20:00:21'),
-('CF-033', 9, 15, 'fgh', NULL, '2026-03-04', '2026-03-21', 'growing', 'sadsdsa', '2026-03-13 20:03:47', '2026-03-13 20:03:47'),
-('CF-034', 8, 20, 'hoi ikaw', 'U003', '2026-03-22', '2026-03-30', 'growing', 'e4rtretttter', '2026-03-13 20:25:06', '2026-03-13 20:25:06'),
-('CF-035', 10, 20, 'sadds', 'U003', '2026-03-29', '2026-03-31', 'growing', 'dasdsdsa', '2026-03-13 20:32:56', '2026-03-13 20:32:56');
+('CF-001', 10, 18, 'john', NULL, '2026-04-14', '2026-04-28', 'growing', 'gdfgfdgdgdgf', '2026-04-14 13:44:09', '2026-04-14 13:44:09'),
+('CF-002', 2, 111, 'Maria Santos', NULL, '2025-01-25', '2025-04-05', 'growing', 'Yellow corn for feed.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-003', 5, 24, 'Nestor Reyes', NULL, '2024-10-15', '2025-03-15', 'harvested', 'Lacatan variety.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-004', 3, 41, 'Maria Flores', NULL, '2022-06-01', '2025-06-01', 'growing', 'Hybrid coconut.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-005', 9, 1, 'Pedro Cruz', NULL, '2025-02-01', '2025-04-20', 'growing', 'Drip irrigation.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-006', 6, 16, 'Lourdes Bautista', NULL, '2024-08-20', '2025-02-20', 'harvested', '2 tons harvest.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-007', 8, 49, 'Danilo Ramos', 'U004', '2025-01-30', '2025-03-30', 'growing', 'Long purple variety.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-008', 7, 111, 'Cecilia Uy', NULL, '2025-01-05', '2025-04-05', 'growing', 'Orange flesh.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-009', 1, 4, 'Carlos Mendoza', 'U004', '2025-02-10', '2025-05-10', 'growing', 'Irrigated field.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-010', 2, 15, 'Julio Navarro', 'U005', '2025-01-18', '2025-04-18', 'harvested', 'Hybrid corn.', '2026-04-21 12:42:05', '2026-05-19 13:51:51'),
+('CF-011', 5, 17, 'Felipe Torres', 'U004', '2024-11-01', '2025-04-01', 'growing', 'Cardava variety.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-012', 3, 61, 'Jose Dela Cruz', 'U004', '2021-07-15', '2025-07-15', 'growing', 'Intercropped with corn.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-013', 11, 23, 'Ana Bautista', 'U005', '2025-02-15', '2025-03-10', 'growing', 'Fast harvest.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-014', 12, 65, 'Mario Tan', 'U005', '2025-02-20', '2025-03-15', 'growing', 'Riverbank farm.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-015', 9, 66, 'Ricardo Ong', NULL, '2025-01-28', '2025-04-28', 'growing', 'High yield seeds.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-016', 1, 60, 'Ramon Valdez', 'U005', '2025-01-12', '2025-04-12', 'growing', 'Lowland rice.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-017', 2, 18, 'Pedro Velasco', NULL, '2025-01-20', '2025-04-20', 'growing', 'Dry season crop.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-018', 6, 10, 'Antonio Uy', 'U004', '2024-09-10', '2025-03-10', 'growing', 'Large root harvest.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-019', 8, 33, 'Felisa Cruz', 'U005', '2025-01-29', '2025-04-01', 'growing', 'Organic fertilizer.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-020', 10, 64, 'Ruben Reyes', NULL, '2025-02-05', '2025-04-05', 'growing', 'Trellis supported.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-021', 1, 1, 'Nena Lim', NULL, '2025-02-01', '2025-05-01', 'growing', NULL, '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-022', 11, 4, 'Carla Mendoza', 'U004', '2025-02-18', '2025-03-18', 'growing', NULL, '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-023', 12, 15, 'Edwin Navarro', 'U005', '2025-02-22', '2025-03-22', 'growing', NULL, '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-024', 2, 1, 'Bobby Lim', NULL, '2025-01-15', '2025-04-15', 'harvested', 'Good harvest.', '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-025', 5, 60, 'Ligaya Valdez', 'U005', '2024-12-01', '2025-05-01', 'growing', NULL, '2026-04-21 12:42:05', '2026-04-21 12:42:05'),
+('CF-026', 2, 60, 'lloydias', 'U005', '2026-05-01', '2026-05-22', 'growing', 'dsadadadasasd', '2026-05-13 21:25:43', '2026-05-13 21:25:43'),
+('CF-027', 1, 4, 'Jose Dela Cruz', 'U004', '2026-05-04', '2026-05-29', 'growing', 'sasasa', '2026-05-18 21:39:39', '2026-05-18 21:39:39'),
+('CF-028', 11, 15, 'Prince Mayran', 'U007', '2026-05-16', '2026-05-30', 'growing', 'fdfdsfsd', '2026-05-19 13:51:08', '2026-05-19 13:51:08'),
+('CF-029', 4, 18, 'pia', NULL, '2026-05-31', '2026-06-01', 'growing', 'gfgdfgfd', '2026-05-19 14:26:42', '2026-05-19 14:26:42'),
+('CF-030', 2, 19, 'JohnDaile Custodio', 'U009', '2026-05-19', '2026-05-31', 'growing', 'daaaff', '2026-05-19 14:37:04', '2026-05-19 14:37:04');
 
 -- --------------------------------------------------------
 
@@ -316,7 +375,13 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`, `barangay_id`, `avatar`, `contact`, `created_at`, `farm_location`, `farm_size`) VALUES
 ('U001', 'Admin CAO', 'admin@calbayog.gov.ph', '$2a$10$GSTYZVb19DUSDfT6BvDTwemgMM7jw9oaOz8rVOh6qrI.wk0Ges9N.', 'admin', NULL, 'A', NULL, '2026-03-08 18:48:11', NULL, NULL),
-('U003', 'johny hope', 'johny@gmail.com', '$2b$10$hX/ThVKaTmIS/DgiBBv/WeZAoThZ6LfN1Jq9JXTBGY1po3K9wpEIq', 'farmer', 20, 'J', '09124355', '2026-03-13 20:24:24', NULL, NULL);
+('U004', 'Jose Dela Cruz', 'jose@at.ph', '$2b$10$B9vBWTphy.S7g3Y1FEzHA.ldsu10SO5D0n0H6pW1i0LUX9ztJK8ha', 'at', 4, 'J', NULL, '2026-04-21 12:42:05', NULL, NULL),
+('U005', 'Ana Reyes', 'ana@encoder.ph', '$2b$10$dBB.zioVZsAS16SU7MKtZ.I09eQr0XpYDLjV9TErzVyRzptu0fKaO', 'encoder', 60, 'A', NULL, '2026-04-21 12:42:05', NULL, NULL),
+('U006', 'john', 'john@gmail.com', '$2b$10$TCltfxTz6yOryVuKOyZP4eP/hP6jwD2o9NHljzyVpLrDExEOExLRW', 'farmer', 19, 'J', '0965154652', '2026-05-13 21:09:57', NULL, NULL),
+('U007', 'Prince Mayran', 'prince@gmail.com', '$2b$10$dAz6AAg.n5zeOWqLQzpcnuPVSA0nWS/hjG.BQmklunAlFcJ.UNGU6', 'farmer', 15, 'P', '09911857880', '2026-05-19 13:06:02', NULL, NULL),
+('U009', 'JohnDaile Custodio', 'daile@gmail.com', '$2b$10$M74Jr6ZoCCm4mZUgY9ieCeH//l3BfmhlM/h06arsEXTDWO.H5oOY2', 'farmer', 19, 'J', '095854655', '2026-05-19 14:36:17', NULL, NULL),
+('U010', 'Charl Alvarado', 'charl@alvarado.com', '$2b$10$ZlsDu/e1soG9MNDwqZQwLOEGmvWLffgLm/IQ.5BLs8HQE9kzKghRC', 'farmer', 12, 'C', '0909090987878567465365467658', '2026-05-19 14:57:42', NULL, NULL),
+('U011', 'asjdhakjsdhjkahjkhwdaw', 'asdasd@askdjaksd.com', '$2b$10$iGNWTzhyJYKfrAuedU5ElOPJZY7EA6W3HN6L18iiMtGERbFNE.CQm', 'farmer', 1, 'A', '9828734982374273', '2026-05-19 14:59:21', NULL, NULL);
 
 --
 -- Indexes for dumped tables
@@ -369,19 +434,19 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `audit_log`
 --
 ALTER TABLE `audit_log`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
+  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=82;
 
 --
 -- AUTO_INCREMENT for table `barangays`
 --
 ALTER TABLE `barangays`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=376;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=501;
 
 --
 -- AUTO_INCREMENT for table `crop_types`
 --
 ALTER TABLE `crop_types`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=49;
 
 --
 -- Constraints for dumped tables
